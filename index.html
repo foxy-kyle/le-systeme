@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Système</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#020207">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#020207; --panel:rgba(6,6,16,.92); --line:#2f8fe0; --glow:rgba(63,169,255,.28);
+  --text:#d3e8ff; --dim:#7f9cc0; --violet:#8a6cff; --gold:#f2c14e; --red:#ff5d7a; --ok:#4fe0b0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#0c0b2e 0%,var(--bg) 55%);color:var(--text);
+  font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.35}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px;display:grid;gap:14px}
+.win{background:var(--panel);border:1px solid var(--line);box-shadow:0 0 22px var(--glow),inset 0 0 32px rgba(63,169,255,.07);
+  padding:14px 16px;position:relative}
+.win>h2{margin:-26px 0 10px;font-size:17px;font-weight:600;color:var(--line);background:var(--bg);display:inline-block;padding:0 8px;letter-spacing:.04em}
+input,select,button{font:inherit;color:var(--text)}
+input[type=text],input[type=number],select{background:rgba(5,10,30,.9);border:1px solid #1d4f86;padding:8px 10px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);padding:8px 14px;font-weight:600}
+button:hover:not(:disabled){background:rgba(63,169,255,.15)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.rank{width:92px;height:92px;display:grid;place-items:center;border:2px solid var(--violet);font-size:60px;font-weight:700;color:#fff;
+  text-shadow:0 0 18px var(--violet),0 0 4px #fff;box-shadow:0 0 24px rgba(138,108,255,.55),inset 0 0 22px rgba(138,108,255,.3);transform:rotate(45deg)}
+.rank span{transform:rotate(-45deg)}
+.name{background:transparent!important;border:0!important;border-bottom:1px solid #1d4f86!important;font-size:26px;font-weight:700;padding:0 0 2px!important}
+.row{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:16px;margin-top:6px}
+.bar{height:12px;background:#0a1633;border:1px solid #1d4f86;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8fe0,#8a6cff);box-shadow:0 0 12px var(--violet);transition:width .5s ease}
+.gold{color:var(--gold);font-weight:700}
+.goal label{color:var(--dim);font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.stats div{border:1px solid #1d4f86;padding:6px 2px}
+.stats b{display:block;font-size:26px;color:#fff}
+.stats small{color:var(--dim);font-size:13px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{padding:8px 2px;font-size:16px}
+.sub{margin:0 0 8px;font-size:20px;font-weight:700}
+.item.due{border-color:var(--violet);box-shadow:0 0 14px rgba(138,108,255,.55)}
+.item.lock{opacity:.5}
+nav button[aria-selected=true]{background:rgba(63,169,255,.2);box-shadow:0 0 14px var(--glow)}
+.list{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid #1d4f86;padding:8px 10px}
+.item.done{opacity:.5}.item.done .t{text-decoration:line-through}
+.chk{width:34px;height:34px;padding:0;font-size:20px}
+.item.done .chk{background:var(--ok);color:#021;border-color:var(--ok)}
+.t{font-weight:600}.m{color:var(--dim);font-size:15px}
+.x{border-color:transparent;color:var(--dim);padding:4px 10px}
+.x:hover:not(:disabled){color:var(--red);background:transparent}
+.add{display:grid;gap:8px;border-top:1px dashed #1d4f86;padding-top:12px}
+.add .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.add label.cb{display:flex;gap:8px;align-items:center;color:var(--dim)}
+.add input[type=checkbox]{width:20px;height:20px;accent-color:var(--violet)}
+.primary{background:rgba(138,108,255,.25);border-color:var(--violet)}
+.empty{color:var(--dim);margin:0 0 14px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  background:var(--bg);border:1px solid var(--violet);box-shadow:0 0 24px rgba(138,108,255,.6);padding:12px 20px;text-align:center;transition:.3s;max-width:90vw;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:420px){.rank{width:72px;height:72px;font-size:46px}.name{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="win" aria-label="Statut du joueur">
+    <div class="hero">
+      <div class="rank" aria-label="Rang"><span id="rank">E</span></div>
+      <div>
+        <input class="name" id="name" type="text" maxlength="24" aria-label="Nom du joueur">
+        <div id="ttl" style="color:var(--violet);font-weight:600"></div>
+        <div class="row"><span>Niveau <b id="lvl" style="color:#fff"></b></span><span class="gold" id="gold"></span></div>
+        <div class="bar" role="progressbar" aria-label="Expérience"><i id="xpbar"></i></div>
+        <div class="row"><span id="xptxt"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win goal">
+    <label for="goal">Mon but</label>
+    <input id="goal" type="text" maxlength="120" placeholder="Ce que je veux devenir ou accomplir">
+  </section>
+
+  <section class="win" aria-label="Caractéristiques"><div class="stats" id="stats"></div></section>
+
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-tab="q">Quêtes</button>
+    <button role="tab" data-tab="p">Projets</button>
+    <button role="tab" data-tab="r">Récompenses</button>
+    <button role="tab" data-tab="t">Titres</button>
+  </nav>
+
+  <section class="win" id="panel"></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const K = "systeme-solo-v1";
+const DIF = { E:[10,5], D:[20,10], C:[40,20], B:[80,40], A:[150,80], S:[300,150] };
+const ST = { f:"Force", a:"Agilité", i:"Intelligence", v:"Vitalité", p:"Perception" };
+const today = () => new Date().toLocaleDateString("sv-SE");
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function fresh(){
+  return { name:"Joueur", goal:"", xp:0, level:1, gold:0, stats:{f:1,a:1,i:1,v:1,p:1},
+    quests:[], projects:[], rewards:[], day:today(), tab:"q", ess:null, total:0, streak:0, lastFull:"", fullDay:"", title:"" };
+}
+function load(){
+  try { const r = localStorage.getItem(K); if (r) return Object.assign(fresh(), JSON.parse(r)); } catch(e){}
+  return fresh();
+}
+function save(){ try { localStorage.setItem(K, JSON.stringify(S)); } catch(e){} }
+
+let S = load();
+const ESS0 = [["Boire un grand verre d’eau",7],["Prendre mon traitement, si j’en ai un",8],["Prendre mon petit-déjeuner",8],["Me brosser les dents",8],["Boire de l’eau",11],["Manger à midi",12],["Sortir 10 minutes ou ouvrir la fenêtre en grand",14],["Boire de l’eau et prendre une collation",16],["Manger le soir",19],["Prendre ma douche",20],["Me brosser les dents et préparer mon coucher",22]];
+if (!S.ess) S.ess = ESS0.map(([t, hr]) => ({ id:uid(), t, h:hr, done:false }));
+if (S.day !== today()) { S.quests.forEach(q => { if (q.daily) q.done = false; }); S.ess.forEach(e => { e.done = false; }); S.day = today(); save(); }
+
+const need = () => S.level * 100;
+const rankOf = l => l < 5 ? "E" : l < 10 ? "D" : l < 20 ? "C" : l < 35 ? "B" : l < 50 ? "A" : "S";
+
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => e.append(c instanceof Node ? c : document.createTextNode(c)));
+  return e;
+}
+
+let tt;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+function complete(q){
+  if (q.done) return;
+  const [xp, g] = DIF[q.d];
+  q.done = true; S.xp += xp; S.gold += g; S.stats[q.s]++; S.total++;
+  let up = false;
+  while (S.xp >= need()) { S.xp -= need(); S.level++; up = true; }
+  save(); render();
+  toast(up ? "Niveau supérieur ! Tu passes niveau " + S.level + "." : "Quête accomplie : +" + xp + " XP, +" + g + " or");
+}
+
+function renderStatus(){
+  document.getElementById("rank").textContent = rankOf(S.level);
+  document.getElementById("lvl").textContent = S.level;
+  document.getElementById("gold").textContent = S.gold + " or";
+  document.getElementById("ttl").textContent = S.title || "";
+  document.getElementById("xpbar").style.width = (S.xp / need() * 100) + "%";
+  document.getElementById("xptxt").textContent = S.xp + " / " + need() + " XP";
+  const st = document.getElementById("stats"); st.replaceChildren();
+  for (const k in ST) st.append(h("div", {}, h("b", {}, S.stats[k]), h("small", {}, ST[k])));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+}
+
+function sel(opts, val){
+  const s = h("select", {});
+  opts.forEach(([v, l]) => { const o = h("option", { value:v }, l); if (v === val) o.selected = true; s.append(o); });
+  return s;
+}
+
+const TITLES = [
+  ["Éveillé", "Atteindre le niveau 2", () => S.level >= 2],
+  ["Chasseur de renards", "Accomplir 10 quêtes", () => S.total >= 10],
+  ["Régulier", "Valider les essentiels 3 jours de suite", () => S.streak >= 3],
+  ["Inébranlable", "Valider les essentiels 7 jours de suite", () => S.streak >= 7],
+  ["Gardien de la forêt", "Perception à 6", () => S.stats.p >= 6],
+  ["Maître pâtissier", "Vitalité à 10", () => S.stats.v >= 10],
+  ["Lame d’ombre", "Force à 8", () => S.stats.f >= 8],
+  ["Esprit affûté", "Intelligence à 8", () => S.stats.i >= 8],
+  ["Tueur de boss", "Vaincre un boss de projet", () => S.projects.some(p => p.boss)],
+  ["Chasseur de rang C", "Atteindre le niveau 10", () => S.level >= 10],
+  ["Monarque de l’ombre", "Atteindre le niveau 50", () => S.level >= 50]
+];
+
+function addXP(x, g){
+  S.xp += x; S.gold += g; let up = false;
+  while (S.xp >= need()) { S.xp -= need(); S.level++; up = true; }
+  return up;
+}
+
+function doEss(e){
+  if (e.done) return;
+  e.done = true;
+  let up = addXP(5, 2), msg = "+5 XP, +2 or";
+  if (S.ess.every(x => x.done) && S.fullDay !== today()) {
+    S.fullDay = today();
+    const y = new Date(Date.now() - 864e5).toLocaleDateString("sv-SE");
+    S.streak = S.lastFull === y ? S.streak + 1 : 1; S.lastFull = today();
+    up = addXP(30, 15) || up;
+    msg = "Journée de base validée ! +30 XP, +15 or. Série : " + S.streak + (S.streak > 1 ? " jours" : " jour");
+  }
+  save(); render();
+  toast(up ? "Niveau supérieur ! Tu passes niveau " + S.level + "." : msg);
+}
+
+function essBlock(){
+  const hr = new Date().getHours(), done = S.ess.filter(e => e.done).length;
+  const ul = h("ul", { class:"list" });
+  [...S.ess].sort((a, b) => a.h - b.h).forEach(e => {
+    const due = !e.done && hr >= e.h;
+    ul.append(h("li", { class:"item" + (e.done ? " done" : "") + (due ? " due" : "") },
+      h("button", { class:"chk", "aria-label":"Valider", disabled:e.done, onclick:() => doEss(e) }, e.done ? "✓" : ""),
+      h("div", {}, h("div", { class:"t" }, e.t), h("div", { class:"m" }, e.h + " h" + (due ? " · à faire maintenant" : ""))),
+      h("button", { class:"x", "aria-label":"Supprimer", onclick:() => { S.ess = S.ess.filter(x => x !== e); save(); render(); } }, "×")));
+  });
+  const t = h("input", { type:"text", placeholder:"Ajouter un essentiel (ex. m’étirer)", maxlength:60 });
+  const hh = h("input", { type:"number", min:0, max:23, value:12, "aria-label":"Heure à partir de laquelle il s’affiche" });
+  return h("div", {},
+    h("h3", { class:"sub" }, "Essentiels du jour : " + done + " / " + S.ess.length + (S.streak > 0 ? " · série " + S.streak : "")),
+    h("div", { class:"bar", style:"margin-bottom:12px" }, h("i", { style:"width:" + (S.ess.length ? done / S.ess.length * 100 : 0) + "%" })),
+    ul,
+    h("div", { class:"add", style:"margin-bottom:18px" }, t, h("div", { class:"two" }, hh, h("button", { onclick:() => {
+      const v = t.value.trim(); if (!v) { t.focus(); return; }
+      const n = parseInt(hh.value, 10);
+      S.ess.push({ id:uid(), t:v, h:n >= 0 && n <= 23 ? n : 12, done:false }); save(); render();
+    } }, "Ajouter"))));
+}
+
+function bossEl(pr, ready){
+  if (pr.boss) return h("div", { class:"m gold", style:"margin-top:6px" }, "Boss vaincu ✓");
+  return h("button", { style:"margin-top:8px", disabled:!ready, onclick:() => {
+    pr.boss = true; const up = addXP(200, 100); save(); render();
+    toast(up ? "Boss vaincu ! Niveau supérieur !" : "Boss vaincu : +200 XP, +100 or");
+  } }, ready ? "Affronter le boss du projet" : "Boss : termine toutes les quêtes");
+}
+
+function panelTitles(){
+  const ul = h("ul", { class:"list" });
+  TITLES.forEach(([n, c, ok]) => {
+    const u = ok();
+    ul.append(h("li", { class:"item" + (u ? "" : " lock"), style:"grid-template-columns:1fr auto" },
+      h("div", {}, h("div", { class:"t" }, u ? n : "???"), h("div", { class:"m" }, c)),
+      u ? h("button", { disabled:S.title === n, onclick:() => { S.title = n; save(); render(); } }, S.title === n ? "Porté" : "Porter") : h("span", { class:"m" }, "Verrouillé")));
+  });
+  return [h("p", { class:"empty" }, "Les titres se débloquent en accomplissant des quêtes. Porte celui que tu préfères."), ul];
+}
+
+function loadPack(){
+  const p1 = { id:uid(), n:"Ma chambre en ordre" }, p2 = { id:uid(), n:"Mon rituel du matin" }, p3 = { id:uid(), n:"Prendre soin de moi" };
+  S.projects.push(p1, p2, p3);
+  const Q = (t, d, s, p, daily) => S.quests.push({ id:uid(), t, d, s, p:p.id, daily:!!daily, done:false });
+  Q("Ranger les vêtements par terre dans un panier", "E", "v", p1);
+  Q("Vider le dessus du bureau (10 minutes)", "D", "i", p1);
+  Q("Trier un tiroir : garder ou jeter", "D", "p", p1);
+  Q("Passer l’aspirateur ou le balai", "C", "f", p1);
+  Q("Changer les draps", "C", "v", p1);
+  Q("Boire un verre d’eau", "E", "v", p2, 1);
+  Q("Prendre mon petit-déjeuner", "E", "v", p2, 1);
+  Q("Écrire mes 3 priorités du jour", "D", "i", p2, 1);
+  Q("Marcher 15 minutes dehors", "D", "a", p3, 1);
+  Q("Travailler 10 minutes sur une seule chose, minuteur visible", "D", "i", p3);
+  Q("Faire la tâche que je repousse depuis longtemps (10 minutes)", "C", "p", p3);
+  Q("Me coucher à l’heure prévue", "C", "v", p3, 1);
+  [["Une boisson ou un snack que j’aime", 15], ["15 minutes de série ou de jeu", 20], ["Une pause sans culpabilité", 25],
+   ["Une soirée film ou jeu vidéo", 80], ["Un café ou une sortie", 100], ["Un petit achat plaisir", 150],
+   ["Une journée de repos totale", 250]].forEach(([n, c]) => S.rewards.push({ id:uid(), n, c }));
+  S.pack = true; save(); render();
+  toast("Pack de départ ajouté : 3 projets, 12 quêtes, 7 récompenses");
+}
+
+function loadPack2(){
+  const p1 = { id:uid(), n:"Atelier dessin" }, p2 = { id:uid(), n:"Cuisine et pâtisserie" }, p3 = { id:uid(), n:"Forme et énergie" }, p4 = { id:uid(), n:"Mon espace" };
+  S.projects.push(p1, p2, p3, p4);
+  const Q = (t, d, s, p, daily) => S.quests.push({ id:uid(), t, d, s, p:p ? p.id : "", daily:!!daily, done:false });
+  Q("Version minimale du jour : boire de l’eau et ouvrir mon volet", "E", "v", null, 1);
+  Q("Noter une idée de dessin ou de scène", "E", "i", null);
+  Q("Dessiner 10 minutes sans chercher à faire beau", "D", "p", p1);
+  Q("Faire un croquis d’un chat ou d’un renard", "D", "p", p1);
+  Q("Reproduire un personnage de manga que j’aime", "C", "p", p1);
+  Q("Terminer un dessin et le signer", "B", "i", p1);
+  Q("Choisir une recette à tester cette semaine", "E", "i", p2);
+  Q("Préparer les ingrédients quand la cuisine est libre", "D", "v", p2);
+  Q("Réaliser la recette", "B", "v", p2);
+  Q("Nettoyer la cuisine après", "D", "f", p2);
+  Q("5 minutes d’étirements", "E", "v", p3, 1);
+  Q("20 minutes de sport avec ma playlist", "D", "f", p3);
+  Q("Marcher dans un coin d’arbres ou de nature", "C", "a", p3);
+  Q("Faire une séance de sport complète", "B", "f", p3);
+  Q("Ranger 10 minutes avec ma musique", "D", "v", p4, 1);
+  Q("Ranger mes affaires de dessin", "E", "p", p4);
+  Q("Faire le ménage d’une pièce", "C", "f", p4);
+  [["Des vidéos de chats ou de renards", 10], ["Écouter ma playlist préférée sans rien faire d’autre", 15],
+   ["Un épisode d’anime", 20], ["Un chapitre de manga ou de dark romance", 20], ["Un snack ou un plat que j’adore", 25],
+   ["30 minutes de jeu vidéo", 30], ["Une pâtisserie faite pour me faire plaisir", 60], ["Une soirée jeu vidéo ou marathon d’anime", 100],
+   ["Une sortie en forêt ou en montagne", 150], ["Un nouveau tome de manga ou un livre", 200],
+   ["Du matériel de dessin (crayons, carnet)", 200], ["Un objet noir ou un goodie que j’aime", 250]
+  ].forEach(([n, c]) => S.rewards.push({ id:uid(), n, c }));
+  S.pack2 = true; save(); render();
+  toast("Pack personnalisé ajouté : 4 projets, 17 quêtes, 12 récompenses");
+}
+
+function panelQuests(){
+  const frag = [];
+  const open = S.quests.filter(q => !q.done), done = S.quests.filter(q => q.done);
+  frag.push(essBlock());
+  frag.push(h("h3", { class:"sub" }, "Mes quêtes"));
+  if (!S.pack2) frag.push(h("button", { class:"primary", style:"width:100%;margin-bottom:10px", onclick:loadPack2 }, "Charger mon pack personnalisé"));
+  if (!S.pack) frag.push(h("button", { style:"width:100%;margin-bottom:14px", onclick:loadPack }, "Ajouter aussi le pack de départ"));
+  if (!S.quests.length) frag.push(h("p", { class:"empty" }, "Aucune quête pour l’instant. Charge le pack de départ ou crée la première ci-dessous."));
+  const ul = h("ul", { class:"list" });
+  [...open, ...done].forEach(q => {
+    const p = S.projects.find(x => x.id === q.p);
+    const meta = ["Rang " + q.d, ST[q.s], p ? p.n : null, q.daily ? "quotidienne" : null, "+" + DIF[q.d][0] + " XP"].filter(Boolean).join(" · ");
+    ul.append(h("li", { class:"item" + (q.done ? " done" : "") },
+      h("button", { class:"chk", "aria-label":"Valider la quête", disabled:q.done, onclick:() => complete(q) }, q.done ? "✓" : ""),
+      h("div", {}, h("div", { class:"t" }, q.t), h("div", { class:"m" }, meta)),
+      h("button", { class:"x", "aria-label":"Supprimer la quête", onclick:() => { S.quests = S.quests.filter(x => x !== q); save(); render(); } }, "×")));
+  });
+  frag.push(ul);
+  const t = h("input", { type:"text", placeholder:"Nouvelle quête (ex. 30 min de sport)", maxlength:80 });
+  const d = sel(Object.keys(DIF).map(k => [k, "Difficulté " + k + " · " + DIF[k][0] + " XP"]), "D");
+  const s = sel(Object.keys(ST).map(k => [k, ST[k]]), "f");
+  const p = sel([["", "Sans projet"], ...S.projects.map(x => [x.id, x.n])], "");
+  const dc = h("input", { type:"checkbox" });
+  frag.push(h("div", { class:"add" }, t,
+    h("div", { class:"two" }, d, s), p,
+    h("label", { class:"cb" }, dc, "Quête quotidienne (se renouvelle chaque jour)"),
+    h("button", { class:"primary", onclick:() => {
+      const v = t.value.trim(); if (!v) { t.focus(); return; }
+      S.quests.push({ id:uid(), t:v, d:d.value, s:s.value, p:p.value, daily:dc.checked, done:false });
+      save(); render();
+    } }, "Ajouter la quête")));
+  return frag;
+}
+
+function panelProjects(){
+  const frag = [];
+  if (!S.projects.length) frag.push(h("p", { class:"empty" }, "Un projet regroupe des quêtes autour d’un même objectif."));
+  const ul = h("ul", { class:"list" });
+  S.projects.forEach(pr => {
+    const qs = S.quests.filter(q => q.p === pr.id), dn = qs.filter(q => q.done).length;
+    const pct = qs.length ? dn / qs.length * 100 : 0;
+    const bar = h("div", { class:"bar" }, h("i", { style:"width:" + pct + "%" }));
+    ul.append(h("li", { class:"item", style:"grid-template-columns:1fr auto" },
+      h("div", {}, h("div", { class:"t" }, pr.n), h("div", { class:"m" }, dn + " / " + qs.length + " quêtes accomplies"), bar, bossEl(pr, qs.length > 0 && dn === qs.length)),
+      h("button", { class:"x", "aria-label":"Supprimer le projet", onclick:() => {
+        S.projects = S.projects.filter(x => x !== pr); S.quests.forEach(q => { if (q.p === pr.id) q.p = ""; }); save(); render();
+      } }, "×")));
+  });
+  frag.push(ul);
+  const n = h("input", { type:"text", placeholder:"Nouveau projet (ex. Courir un 10 km)", maxlength:60 });
+  frag.push(h("div", { class:"add" }, n, h("button", { class:"primary", onclick:() => {
+    const v = n.value.trim(); if (!v) { n.focus(); return; }
+    S.projects.push({ id:uid(), n:v }); save(); render();
+  } }, "Ajouter le projet")));
+  return frag;
+}
+
+function panelRewards(){
+  const frag = [];
+  if (!S.rewards.length) frag.push(h("p", { class:"empty" }, "Choisis ce qui te fera plaisir, puis gagne-le avec ton or."));
+  const ul = h("ul", { class:"list" });
+  S.rewards.forEach(r => {
+    ul.append(h("li", { class:"item", style:"grid-template-columns:1fr auto auto" },
+      h("div", {}, h("div", { class:"t" }, r.n), h("div", { class:"m gold" }, r.c + " or")),
+      h("button", { disabled:S.gold < r.c, onclick:() => { S.gold -= r.c; save(); render(); toast("Récompense réclamée : " + r.n); } }, "Réclamer"),
+      h("button", { class:"x", "aria-label":"Supprimer la récompense", onclick:() => { S.rewards = S.rewards.filter(x => x !== r); save(); render(); } }, "×")));
+  });
+  frag.push(ul);
+  const n = h("input", { type:"text", placeholder:"Récompense (ex. Une soirée jeux vidéo)", maxlength:60 });
+  const c = h("input", { type:"number", min:1, value:50, "aria-label":"Prix en or" });
+  frag.push(h("div", { class:"add" }, n, c, h("button", { class:"primary", onclick:() => {
+    const v = n.value.trim(), p = parseInt(c.value, 10);
+    if (!v) { n.focus(); return; }
+    S.rewards.push({ id:uid(), n:v, c:p > 0 ? p : 1 }); save(); render();
+  } }, "Ajouter la récompense")));
+  return frag;
+}
+
+function render(){
+  renderStatus();
+  const p = document.getElementById("panel");
+  p.replaceChildren(...(S.tab === "q" ? panelQuests() : S.tab === "p" ? panelProjects() : S.tab === "t" ? panelTitles() : panelRewards()));
+}
+
+const nm = document.getElementById("name"), gl = document.getElementById("goal");
+nm.value = S.name; gl.value = S.goal;
+nm.addEventListener("change", () => { S.name = nm.value.trim() || "Joueur"; nm.value = S.name; save(); });
+gl.addEventListener("change", () => { S.goal = gl.value.trim(); save(); });
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; save(); render(); }));
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }
+</script>
+</body>
+</html>
